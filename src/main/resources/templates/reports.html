@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - ExpenseTracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('reports')}"></div>
+    <div class="main-content">
+        <div class="top-bar">
+            <h5>Reports & Charts</h5>
+            <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+        </div>
+        <div class="content-area">
+            <div class="page-title">Reports & Analytics</div>
+            <div class="page-subtitle">Visual overview of your spending patterns</div>
+
+            <div class="row g-4">
+                <!-- Weekly Bar Chart -->
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <h6>📊 Weekly Spending (Last 7 Days)</h6>
+                        <canvas id="weeklyChart" height="220"></canvas>
+                    </div>
+                </div>
+
+                <!-- Monthly Line Chart -->
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <h6>📈 Monthly Spending (Last 6 Months)</h6>
+                        <canvas id="monthlyChart" height="220"></canvas>
+                    </div>
+                </div>
+
+                <!-- Category Pie Chart -->
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <h6>🍕 Spending by Category</h6>
+                        <canvas id="categoryChart" height="250"></canvas>
+                    </div>
+                </div>
+
+                <!-- Summary -->
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <h6>📋 Category Breakdown</h6>
+                        <div id="categoryTable"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    const weeklyLabels  = /*[[${weeklyLabels}]]*/ '[]';
+    const weeklyValues  = /*[[${weeklyValues}]]*/ '[]';
+    const monthlyLabels = /*[[${monthlyLabels}]]*/ '[]';
+    const monthlyValues = /*[[${monthlyValues}]]*/ '[]';
+    const catLabels     = /*[[${categoryLabels}]]*/ '[]';
+    const catValues     = /*[[${categoryValues}]]*/ '[]';
+
+    const wLabels = JSON.parse(weeklyLabels);
+    const wVals   = JSON.parse(weeklyValues);
+    const mLabels = JSON.parse(monthlyLabels);
+    const mVals   = JSON.parse(monthlyValues);
+    const cLabels = JSON.parse(catLabels);
+    const cVals   = JSON.parse(catValues);
+
+    // Weekly Bar Chart
+    new Chart(document.getElementById('weeklyChart'), {
+        type: 'bar',
+        data: {
+            labels: wLabels,
+            datasets: [{
+                label: 'Amount (₹)',
+                data: wVals,
+                backgroundColor: 'rgba(108, 99, 255, 0.7)',
+                borderColor: '#6c63ff',
+                borderWidth: 2,
+                borderRadius: 8
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    // Monthly Line Chart
+    new Chart(document.getElementById('monthlyChart'), {
+        type: 'line',
+        data: {
+            labels: mLabels,
+            datasets: [{
+                label: 'Amount (₹)',
+                data: mVals,
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                borderColor: '#28a745',
+                borderWidth: 2.5,
+                tension: 0.4,
+                fill: true,
+                pointBackgroundColor: '#28a745',
+                pointRadius: 5
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+
+    // Category Pie Chart
+    const pieColors = ['#6c63ff','#ff6384','#36a2eb','#ffce56','#4bc0c0','#ff9f40','#9966ff','#ff6384','#c9cbcf','#f67019'];
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: cLabels,
+            datasets: [{
+                data: cVals,
+                backgroundColor: pieColors,
+                borderWidth: 2
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'right' } } }
+    });
+
+    // Category Summary Table
+    if (cLabels.length > 0) {
+        let html = '<table class="expense-table"><thead><tr><th>Category</th><th>Amount</th></tr></thead><tbody>';
+        cLabels.forEach((label, i) => {
+            html += `<tr><td><span class="category-badge cat-${label}">${label}</span></td><td><strong style="color:#dc3545;">₹${parseFloat(cVals[i]).toFixed(2)}</strong></td></tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('categoryTable').innerHTML = html;
+    } else {
+        document.getElementById('categoryTable').innerHTML = '<p style="text-align:center; color:#999; padding:20px;">No data yet. Add expenses to see breakdown.</p>';
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

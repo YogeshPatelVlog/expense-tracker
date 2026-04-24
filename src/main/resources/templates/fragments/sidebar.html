@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<div th:fragment="sidebar(activePage)">
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <h4>💰 Expense<span>Tracker</span></h4>
+        </div>
+        <div class="sidebar-user">
+            <div class="user-avatar" th:text="${#strings.substring(user.fullName, 0, 1)}">U</div>
+            <div class="user-info">
+                <strong th:text="${user.fullName}">User Name</strong>
+                <small th:text="${user.email}">email</small>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-section-title">Main</div>
+            <a href="/dashboard" class="nav-link" th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+                <span class="icon">🏠</span> Dashboard
+            </a>
+            <a href="/expenses" class="nav-link" th:classappend="${activePage == 'expenses'} ? 'active' : ''">
+                <span class="icon">📋</span> All Expenses
+            </a>
+            <a href="/expenses/add" class="nav-link" th:classappend="${activePage == 'add'} ? 'active' : ''">
+                <span class="icon">➕</span> Add Expense
+            </a>
+            <div class="nav-section-title" style="margin-top:10px;">Analytics</div>
+            <a href="/reports" class="nav-link" th:classappend="${activePage == 'reports'} ? 'active' : ''">
+                <span class="icon">📈</span> Reports & Charts
+            </a>
+            <div class="nav-section-title" style="margin-top:10px;">Account</div>
+            <a href="/profile" class="nav-link" th:classappend="${activePage == 'profile'} ? 'active' : ''">
+                <span class="icon">👤</span> Profile
+            </a>
+            <a href="/logout" class="nav-link" style="margin-top:10px;">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </nav>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - ExpenseTracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app-wrapper">
+    <div th:replace="~{fragments/sidebar :: sidebar('profile')}"></div>
+    <div class="main-content">
+        <div class="top-bar">
+            <h5>Profile</h5>
+            <a href="/logout" class="btn btn-outline-danger btn-sm">Logout</a>
+        </div>
+        <div class="content-area">
+            <div class="page-title">My Profile</div>
+            <div class="page-subtitle">Manage your account details</div>
+
+            <!-- Alerts -->
+            <div th:if="${success}" class="alert-custom alert-success-custom" th:text="${success}"></div>
+            <div th:if="${error}" class="alert-custom alert-error-custom" th:text="${error}"></div>
+
+            <!-- Profile Info Card -->
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <div class="form-card text-center" style="padding:30px 20px;">
+                        <div style="width:80px; height:80px; border-radius:50%; background:linear-gradient(135deg,#6c63ff,#a855f7); display:flex; align-items:center; justify-content:center; font-size:2rem; font-weight:700; color:white; margin:0 auto 15px;">
+                            <span th:text="${#strings.substring(user.fullName, 0, 1)}">U</span>
+                        </div>
+                        <h5 th:text="${user.fullName}" style="font-weight:700;">Name</h5>
+                        <p th:text="'@' + ${user.username}" style="color:#666; font-size:0.9rem;">@username</p>
+                        <p th:text="${user.email}" style="color:#888; font-size:0.85rem;">email</p>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <!-- Update Profile -->
+                    <div class="form-card mb-4">
+                        <div class="section-title">👤 Update Profile</div>
+                        <form action="/profile/update" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" name="fullName" class="form-control" th:value="${user.fullName}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" name="email" class="form-control" th:value="${user.email}" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Username</label>
+                                <input type="text" class="form-control" th:value="${user.username}" disabled style="background:#f8f9fa;">
+                                <small style="color:#999;">Username cannot be changed.</small>
+                            </div>
+                            <button type="submit" class="btn-add">💾 Save Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Change Password -->
+                    <div class="form-card">
+                        <div class="section-title">🔒 Change Password</div>
+                        <form action="/profile/change-password" method="post">
+                            <div class="mb-3">
+                                <label class="form-label">Old Password</label>
+                                <input type="password" name="oldPassword" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">New Password</label>
+                                <input type="password" name="newPassword" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Confirm New Password</label>
+                                <input type="password" name="confirmPassword" class="form-control" required>
+                            </div>
+                            <button type="submit" class="btn-add">🔑 Change Password</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>

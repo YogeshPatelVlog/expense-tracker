@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - ExpenseTracker</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <style>
+        html,body{
+            overflow-x:hidden;
+        }
+
+        .main-content{
+            width:100%;
+            min-width:0;
+        }
+
+        .content-area{
+            padding:25px;
+        }
+
+        .stat-card{
+            height:100%;
+            min-height:170px;
+        }
+
+        .table-card{
+            overflow-x:auto;
+        }
+
+        .expense-table{
+            min-width:600px;
+        }
+
+        /* Footer */
+        .dashboard-footer{
+            margin-top:35px;
+            padding:22px 15px;
+            text-align:center;
+            border-top:1px solid #e9e9e9;
+            color:#666;
+            font-size:14px;
+            background:#fff;
+            border-radius:18px 18px 0 0;
+        }
+
+        .dashboard-footer p{
+            margin:4px 0;
+        }
+
+        .dashboard-footer strong{
+            color:#6c63ff;
+        }
+
+        /* Tablet */
+        @media(max-width:991px){
+
+            .content-area{
+                padding:18px;
+            }
+
+            .top-bar{
+                flex-direction:column;
+                align-items:flex-start !important;
+                gap:12px;
+            }
+
+            .stat-card{
+                min-height:160px;
+            }
+
+        }
+
+        /* Mobile */
+        @media(max-width:767px){
+
+            .content-area{
+                padding:15px;
+            }
+
+            .top-bar{
+                padding:14px;
+            }
+
+            .top-bar h5{
+                font-size:1.2rem;
+                margin:0;
+            }
+
+            .top-bar .d-flex{
+                width:100%;
+                justify-content:space-between;
+                flex-wrap:wrap;
+                gap:10px !important;
+            }
+
+            .stat-card{
+                padding:20px !important;
+                min-height:auto;
+            }
+
+            .stat-value{
+                font-size:1.8rem !important;
+            }
+
+            .stat-label{
+                font-size:0.9rem;
+            }
+
+            .table-header{
+                flex-direction:column;
+                align-items:flex-start !important;
+                gap:10px;
+            }
+
+            .btn-add{
+                width:100%;
+                display:block;
+            }
+
+        }
+
+        /* Small Mobile */
+        @media(max-width:480px){
+
+            .content-area{
+                padding:12px;
+            }
+
+            .stat-value{
+                font-size:1.5rem !important;
+            }
+
+            .stat-icon{
+                width:52px;
+                height:52px;
+                font-size:1.3rem;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-wrapper">
+
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/sidebar :: sidebar('dashboard')}"></div>
+
+    <!-- Main -->
+    <div class="main-content">
+
+        <!-- Top Bar -->
+        <div class="top-bar d-flex justify-content-between align-items-center">
+            <h5>Dashboard</h5>
+
+            <div class="d-flex align-items-center gap-3">
+                <span style="color:#666; font-size:0.88rem;">
+                    Welcome back,
+                    <strong th:text="${user.fullName}">User</strong> 👋
+                </span>
+
+                <a href="/logout" class="btn btn-outline-danger btn-sm">
+                    Logout
+                </a>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content-area">
+
+            <!-- Stats -->
+            <div class="row g-4 mb-4">
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-purple">💰</div>
+                        <div class="stat-value">
+                            ₹<span th:text="${#numbers.formatDecimal(totalExpense,0,'COMMA',2,'POINT')}">0</span>
+                        </div>
+                        <div class="stat-label">Total Expenses</div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-green">📅</div>
+                        <div class="stat-value">
+                            ₹<span th:text="${#numbers.formatDecimal(todayExpense,0,'COMMA',2,'POINT')}">0</span>
+                        </div>
+                        <div class="stat-label">Today's Expenses</div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-orange">📆</div>
+                        <div class="stat-value">
+                            ₹<span th:text="${#numbers.formatDecimal(weeklyExpense,0,'COMMA',2,'POINT')}">0</span>
+                        </div>
+                        <div class="stat-label">This Week</div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-blue">🗓️</div>
+                        <div class="stat-value">
+                            ₹<span th:text="${#numbers.formatDecimal(monthlyExpense,0,'COMMA',2,'POINT')}">0</span>
+                        </div>
+                        <div class="stat-label">This Month</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row g-4 mb-4">
+
+                <div class="col-12 col-lg-6">
+                    <div class="stat-card d-flex align-items-center gap-3">
+                        <div class="stat-icon icon-red mb-0">🔥</div>
+                        <div>
+                            <div class="stat-label">Highest Spending Category</div>
+                            <div class="stat-value"
+                                 style="font-size:1.4rem;"
+                                 th:text="${highestCategory}">
+                                N/A
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="stat-card text-center">
+                        <p style="color:#666;font-size:0.9rem;margin-bottom:12px;">
+                            Ready to add a new expense?
+                        </p>
+
+                        <a href="/expenses/add" class="btn-add">
+                            ➕ Quick Add Expense
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Table -->
+            <div class="table-card">
+
+                <div class="table-header d-flex justify-content-between align-items-center">
+                    <span class="table-title">🕐 Recent Transactions</span>
+
+                    <a href="/expenses"
+                       style="font-size:0.85rem;color:var(--primary);text-decoration:none;">
+                        View All →
+                    </a>
+                </div>
+
+                <div th:if="${#lists.isEmpty(recentExpenses)}"
+                     style="text-align:center;padding:30px;color:#999;">
+                    No expenses yet.
+                    <a href="/expenses/add">Add your first one!</a>
+                </div>
+
+                <table class="expense-table"
+                       th:unless="${#lists.isEmpty(recentExpenses)}">
+
+                    <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Amount</th>
+                        <th>Date</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="exp : ${recentExpenses}">
+
+                        <td>
+                            <strong th:text="${exp.title}">Title</strong>
+                        </td>
+
+                        <td>
+                            <span class="category-badge"
+                                  th:classappend="'cat-' + ${exp.category}"
+                                  th:text="${exp.category}">
+                                Category
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong style="color:var(--danger);">
+                                ₹<span th:text="${#numbers.formatDecimal(exp.amount,0,'COMMA',2,'POINT')}">0</span>
+                            </strong>
+                        </td>
+
+                        <td th:text="${#temporals.format(exp.date,'dd MMM yyyy')}">
+                            Date
+                        </td>
+
+                    </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Footer -->
+            <footer class="dashboard-footer">
+                <p>🚀 Developed by <strong>Yogesh Patel</strong></p>
+                <p>© 2026 ExpenseTracker. All Rights Reserved.</p>
+            </footer>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
